@@ -94,7 +94,7 @@ footer a { color:var(--navy); }
 <body><main>
 <header><h1>Upcoming DXpeditions — next 3 months</h1>
 <div class="en-title">Current and announced DX operations, based on NG3K Announced DX Operations · <a href="index.html" style="color:#fff;">日本語</a></div>
-<p>Active now 17 · Total 37 · Updated 2026-12-02 03:19 UTC</p></header>
+<p>Active now 17 · Total 37 · Updated 2026-12-02 03:31 UTC</p></header>
 <div class="panel">
 <section id="mapCard">
 <h2 id="mapTitle"></h2>
@@ -350,8 +350,8 @@ Map: Natural Earth (land.json). Space weather: NOAA SWPC. Reception record: PSK 
     advTitle: '望ましいバンドと時間帯の目安', vf: '検証中', show: '地図で見る',
     allDay: '終日', mostDay: x => `ほぼ終日（${x}を除く）`, noLow: '経路全体が夜になる時刻はありません', aurLow: 'いまはなし（夜になる短経路がオーロラ帯を通過し、長経路は夜になりません）',
     noMid: '―', ctrl: '（SFI が低めか、昼の区間が多くないため控えめ）', noHigh: '経路の大半が昼になる時刻はありません',
-    aimHead: '狙い方（オーロラ帯から見て）', aimSp: w => `${w}は短経路で`, aimLp: w => `${w}は短経路がオーロラ帯にかかるので、長経路も試す価値あり`,
-    aimSkew: w => `${w}は両方の経路がかかるので、ずらした方位も試す価値あり`,
+    aimHead: '狙い目（バンド・時間帯・向き）', aimSp: w => `短経路で ${w}`, aimLp: w => `長経路も試す価値あり ${w}（短経路はオーロラ帯にかかる）`,
+    aimSkew: w => `ずらした方位も試す価値あり ${w}（両方の経路がオーロラ帯にかかる）`, aimLowLp: w => `長経路で ${w}（短経路はオーロラ帯にかかるか、夜になりません）`,
     aurTitle: 'オーロラ帯にかかる時間帯（これから24時間。いまの広がりが続くとした場合）',
     aurIn: '中を通る', aurEdge: '縁を通る', aurClear: 'かからない', aurNone: 'かからない（終日）', aurNoClear: 'かからない時間帯はありません',
     aurBoth: w => `${w}は、短経路も長経路もオーロラ帯にかかります。この時間帯は長経路が逃げ道になるとは限りません。`,
@@ -391,8 +391,8 @@ Map: Natural Earth (land.json). Space weather: NOAA SWPC. Reception record: PSK 
     advTitle: 'Suggested bands and times', vf: 'under test', show: 'Show on map',
     allDay: 'all day', mostDay: x => `almost all day (except ${x})`, noLow: 'no hour with the whole path in darkness', aurLow: 'none now: the dark short path crosses the auroral oval, and the long path is not dark',
     noMid: '—', ctrl: ' (modest: SFI is low or the path is only partly sunlit)', noHigh: 'no hour with most of the path in daylight',
-    aimHead: 'How to aim (auroral oval)', aimSp: w => `Short path at ${w}`, aimLp: w => `At ${w} the short path is on the oval, so the long path is worth a try`,
-    aimSkew: w => `At ${w} both paths cross the oval, so a skewed heading is worth a try`,
+    aimHead: 'Best bets (band, time, heading)', aimSp: w => `short path ${w}`, aimLp: w => `long path worth a try ${w} (short path on the auroral oval)`,
+    aimSkew: w => `skewed heading worth a try ${w} (both paths on the oval)`, aimLowLp: w => `long path ${w} (short path on the oval or not dark)`,
     aurTitle: 'Hours on the auroral oval (next 24 h, assuming current activity persists)',
     aurIn: 'inside', aurEdge: 'edge', aurClear: 'clear', aurNone: 'clear all day', aurNoClear: 'no clear hours',
     aurBoth: w => `At ${w} both the short and long paths cross an auroral oval; the long path is not the way around then.`,
@@ -469,11 +469,22 @@ Map: Natural Earth (land.json). Space weather: NOAA SWPC. Reception record: PSK 
         return [inn.length ? `<b style="color:#d64545">${T.aurIn}</b> ${windows(inn)}` : '', edge.length ? `${T.aurEdge} ${windows(edge)}` : '',
           clr.length ? `<b>${T.aurClear}</b> ${windows(clr)}` : T.aurNoClear].filter(Boolean).join(T.sepL);
       };
-      if (lvl.sp.some(x => x >= 10)) {    // オーロラ帯から見た狙い方（いちばん伝えたいこと）
-        const hs = f => windows([...Array(24).keys()].filter(f)), parts = [];
-        const spOk = hs(h => lvl.sp[h] < 10), lpTry = hs(h => lvl.sp[h] >= 10 && lvl.lp[h] < 10), skew = hs(h => lvl.sp[h] >= 10 && lvl.lp[h] >= 10);
-        if (spOk) parts.push(T.aimSp(spOk)); if (lpTry) parts.push(T.aimLp(lpTry)); if (skew) parts.push(T.aimSkew(skew));
-        aimHtml = `<div class="adv-aim">${T.aimHead}<br>${parts.map(x => '・' + x).join('<br>')}</div>`;
+      if (lvl.sp.some(x => x >= 10)) {    // 狙い目：物理の目安の時間帯を、向き（短経路・長経路・ずらした方位）で分けて示す（いちばん伝えたいこと）
+        const out = [];
+        for (const k of ['high', 'mid', 'low']) {
+          const bs = GROUPS[k].filter(b => bands.includes(b)); if (!bs.length) continue;
+          let hrs = ph[k].map((x, h) => x.v === 2 ? h : -1).filter(h => h >= 0);
+          if (!hrs.length && k === 'high') hrs = ph.high.map((x, h) => x.v >= 1 ? h : -1).filter(h => h >= 0);
+          if (k === 'low') hrs = hrs.filter(h => !ph.low[h].lp);          // 長経路を使う時刻は下で長経路として出る
+          if (!hrs.length) continue;
+          const sp = hrs.filter(h => lvl.sp[h] < 10), lp = hrs.filter(h => lvl.sp[h] >= 10 && lvl.lp[h] < 10), sk = hrs.filter(h => lvl.sp[h] >= 10 && lvl.lp[h] >= 10);
+          const ps = [sp.length ? T.aimSp(windows(sp)) : '', lp.length ? T.aimLp(windows(lp)) : '', sk.length ? T.aimSkew(windows(sk)) : ''].filter(Boolean);
+          const lab = `・${T[k]} ${bs.map(b => b.replace('m', '')).join('·')}m`;
+          out.push(ps.length === 1 ? `${lab}　${ps[0]}` : `${lab}<br>${ps.map(x => '　　' + x).join('<br>')}`);
+        }
+        const lowLp = ph.low.map((x, h) => x.v === 2 && x.lp ? h : -1).filter(h => h >= 0);
+        if (lowLp.length && GROUPS.low.some(b => bands.includes(b))) out.push(`・${T.low}　${T.aimLowLp(windows(lowLp))}`);
+        if (out.length) aimHtml = `<div class="adv-aim">${T.aimHead}<br>${out.join('<br>')}</div>`;
       }
       if (lvl.sp.some(x => x >= 10) || lvl.lp.some(x => x >= 10))
         aurHtml = `<div class="adv-h">${T.aurTitle}</div>${T.sp}（${g.az.toFixed(0)}°）　${desc(lvl.sp)}<br>${T.lp}（${((g.az + 180) % 360).toFixed(0)}°）　${desc(lvl.lp)}` +
