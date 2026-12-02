@@ -647,7 +647,8 @@ MAP_JS = r'''(() => {
     noMid: '―', ctrl: '（SFI が低めか、昼の区間が多くないため控えめ）', noHigh: '経路の大半が昼になる時刻はありません',
     aurTitle: 'オーロラ帯にかかる時間帯（これから24時間。いまの広がりが続くとした場合）',
     aurIn: '中を通る', aurEdge: '縁を通る', aurClear: 'かからない', aurNone: 'かからない（終日）', aurNoClear: 'かからない時間帯はありません',
-    aurBoth: '短経路も長経路もオーロラ帯にかかります。長経路が逃げ道になるとは限りません。',
+    aurBoth: w => `${w} は短経路も長経路もオーロラ帯にかかります。この時間帯は長経路が逃げ道になるとは限りません。`,
+    aurEsc: w => `短経路がオーロラ帯にかかる ${w} は、長経路はかかりません。`,
     aurNote: 'オーロラ帯は地球の昼側では高緯度に縮み、夜側では低緯度に広がるので、同じ経路でも時刻でかかり方が変わります。いまの NOAA OVATION の形が続くとした目安で、縁を通っても届くことはよくあります（検証中）。',
     physNow: '物理の目安（これから24時間）', physOn: d => `物理の目安（運用開始日 ${d} の太陽の位置で計算）`,
     rec: (days, lab) => `日本で受信できていた時間帯（PSK Reporter、直近${days}日間${lab}）`, recNear: f => `、周辺の大区画 ${f}`,
@@ -685,7 +686,8 @@ MAP_JS = r'''(() => {
     noMid: '—', ctrl: ' (modest: SFI is low or the path is only partly sunlit)', noHigh: 'no hour with most of the path in daylight',
     aurTitle: 'Hours on the auroral oval (next 24 h, assuming current activity persists)',
     aurIn: 'inside', aurEdge: 'edge', aurClear: 'clear', aurNone: 'clear all day', aurNoClear: 'no clear hours',
-    aurBoth: 'Both the short and long paths cross an auroral oval; the long path is not always the way around.',
+    aurBoth: w => `At ${w} both the short and long paths cross an auroral oval; the long path is not the way around then.`,
+    aurEsc: w => `While the short path is on the oval (${w}), the long path is clear of it.`,
     aurNote: 'The oval shrinks poleward on the dayside and spreads equatorward on the nightside, so the same path is affected differently by hour. Based on the current NOAA OVATION shape; paths along the edge often still work (under test).',
     physNow: 'Physics guide, next 24 h', physOn: d => `Physics guide for ${d} (start of operation)`,
     rec: (days, lab) => `Heard in Japan (PSK Reporter, last ${days} days${lab})`, recNear: f => `, nearby square ${f}`,
@@ -760,7 +762,11 @@ MAP_JS = r'''(() => {
       };
       if (lvl.sp.some(x => x >= 10) || lvl.lp.some(x => x >= 10))
         aurHtml = `<div class="adv-h">${T.aurTitle}</div>${T.sp}（${g.az.toFixed(0)}°）　${desc(lvl.sp)}<br>${T.lp}（${((g.az + 180) % 360).toFixed(0)}°）　${desc(lvl.lp)}` +
-          (lvl.sp.some(x => x >= 10) && lvl.lp.some(x => x >= 10) ? `<br><span class="adv-n">${T.aurBoth}</span>` : '') + `<br><span class="adv-n">${T.aurNote}</span>`;
+          (() => {                   // 同じ時刻に両方がかかるか、短経路がかかる時刻に長経路は空いているか
+            const both = lvl.sp.map((x, h) => x >= 10 && lvl.lp[h] >= 10 ? h : -1).filter(h => h >= 0);
+            const esc = lvl.sp.map((x, h) => x >= 10 && lvl.lp[h] < 10 ? h : -1).filter(h => h >= 0);
+            return both.length ? `<br><span class="adv-n">${T.aurBoth(windows(both))}</span>` : esc.length ? `<br><span class="adv-n">${T.aurEsc(windows(esc))}</span>` : '';
+          })() + `<br><span class="adv-n">${T.aurNote}</span>`;
     }
     let warn = '';
     if (active && sp.aur != null && sp.aur >= 30) warn = T.polarNow(sp.aur.toFixed(0));
