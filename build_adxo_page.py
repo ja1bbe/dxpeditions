@@ -358,6 +358,8 @@ button.btn {{ font:inherit; font-size:12px; background:transparent; cursor:point
 .adv-h {{ font-weight:700; font-size:12px; color:var(--sub); margin-top:4px; }}
 .adv-b {{ color:var(--sub); font-size:11px; }}
 .adv-best {{ margin:3px 0; }}
+.adv-aim {{ margin:3px 0; color:#0a7ea4; font-weight:700; }}
+@media (prefers-color-scheme: dark) {{ .adv-aim {{ color:#5fd0f0; }} }}
 .adv-w {{ margin:3px 0; color:#b3361f; }}
 @media (prefers-color-scheme: dark) {{ .adv-w {{ color:#f08a6b; }} }}
 .adv-n {{ color:var(--sub); font-size:12px; margin:2px 0; }}
@@ -645,10 +647,12 @@ MAP_JS = r'''(() => {
     advTitle: '望ましいバンドと時間帯の目安', vf: '検証中', show: '地図で見る',
     allDay: '終日', mostDay: x => `ほぼ終日（${x}を除く）`, noLow: '経路全体が夜になる時刻はありません', aurLow: 'いまはなし（夜になる短経路がオーロラ帯を通過し、長経路は夜になりません）',
     noMid: '―', ctrl: '（SFI が低めか、昼の区間が多くないため控えめ）', noHigh: '経路の大半が昼になる時刻はありません',
+    aimHead: '狙い方（オーロラ帯から見て）', aimSp: w => `${w}は短経路で`, aimLp: w => `${w}は短経路がオーロラ帯にかかるので、長経路も試す価値あり`,
+    aimSkew: w => `${w}は両方の経路がかかるので、ずらした方位も試す価値あり`,
     aurTitle: 'オーロラ帯にかかる時間帯（これから24時間。いまの広がりが続くとした場合）',
     aurIn: '中を通る', aurEdge: '縁を通る', aurClear: 'かからない', aurNone: 'かからない（終日）', aurNoClear: 'かからない時間帯はありません',
-    aurBoth: w => `${w} は短経路も長経路もオーロラ帯にかかります。この時間帯は長経路が逃げ道になるとは限りません。`,
-    aurEsc: w => `短経路がオーロラ帯にかかる ${w} は、長経路はかかりません。`,
+    aurBoth: w => `${w}は、短経路も長経路もオーロラ帯にかかります。この時間帯は長経路が逃げ道になるとは限りません。`,
+    aurEsc: w => `短経路がオーロラ帯にかかる ${w}は、長経路はかかりません。`,
     aurNote: 'オーロラ帯は地球の昼側では高緯度に縮み、夜側では低緯度に広がるので、同じ経路でも時刻でかかり方が変わります。いまの NOAA OVATION の形が続くとした目安で、縁を通っても届くことはよくあります（検証中）。',
     physNow: '物理の目安（これから24時間）', physOn: d => `物理の目安（運用開始日 ${d} の太陽の位置で計算）`,
     rec: (days, lab) => `日本で受信できていた時間帯（PSK Reporter、直近${days}日間${lab}）`, recNear: f => `、周辺の大区画 ${f}`,
@@ -684,6 +688,8 @@ MAP_JS = r'''(() => {
     advTitle: 'Suggested bands and times', vf: 'under test', show: 'Show on map',
     allDay: 'all day', mostDay: x => `almost all day (except ${x})`, noLow: 'no hour with the whole path in darkness', aurLow: 'none now: the dark short path crosses the auroral oval, and the long path is not dark',
     noMid: '—', ctrl: ' (modest: SFI is low or the path is only partly sunlit)', noHigh: 'no hour with most of the path in daylight',
+    aimHead: 'How to aim (auroral oval)', aimSp: w => `Short path at ${w}`, aimLp: w => `At ${w} the short path is on the oval, so the long path is worth a try`,
+    aimSkew: w => `At ${w} both paths cross the oval, so a skewed heading is worth a try`,
     aurTitle: 'Hours on the auroral oval (next 24 h, assuming current activity persists)',
     aurIn: 'inside', aurEdge: 'edge', aurClear: 'clear', aurNone: 'clear all day', aurNoClear: 'no clear hours',
     aurBoth: w => `At ${w} both the short and long paths cross an auroral oval; the long path is not the way around then.`,
@@ -747,7 +753,7 @@ MAP_JS = r'''(() => {
     const now = Date.now(), active = !!o.now, useAur = active && !!AUR;
     const base = active ? Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate()) : isoDay(o.start);
     const ph = physics(g, base, useAur), bands = opBands(o), lines = [], sp = pathStats(g.az, g.km, now, useAur);
-    let aurHtml = '';
+    let aurHtml = '', aimHtml = '';
     if (useAur) {                    // 短経路・長経路がオーロラ帯にかかる時間帯（これから24時間。いまの広がりが続くと仮定）
       const lvl = { sp: [], lp: [] };
       for (let h = 0; h < 24; h++) {
@@ -760,6 +766,12 @@ MAP_JS = r'''(() => {
         return [inn.length ? `<b style="color:#d64545">${T.aurIn}</b> ${windows(inn)}` : '', edge.length ? `${T.aurEdge} ${windows(edge)}` : '',
           clr.length ? `<b>${T.aurClear}</b> ${windows(clr)}` : T.aurNoClear].filter(Boolean).join(T.sepL);
       };
+      if (lvl.sp.some(x => x >= 10)) {    // オーロラ帯から見た狙い方（いちばん伝えたいこと）
+        const hs = f => windows([...Array(24).keys()].filter(f)), parts = [];
+        const spOk = hs(h => lvl.sp[h] < 10), lpTry = hs(h => lvl.sp[h] >= 10 && lvl.lp[h] < 10), skew = hs(h => lvl.sp[h] >= 10 && lvl.lp[h] >= 10);
+        if (spOk) parts.push(T.aimSp(spOk)); if (lpTry) parts.push(T.aimLp(lpTry)); if (skew) parts.push(T.aimSkew(skew));
+        aimHtml = `<div class="adv-aim">${T.aimHead}<br>${parts.map(x => '・' + x).join('<br>')}</div>`;
+      }
       if (lvl.sp.some(x => x >= 10) || lvl.lp.some(x => x >= 10))
         aurHtml = `<div class="adv-h">${T.aurTitle}</div>${T.sp}（${g.az.toFixed(0)}°）　${desc(lvl.sp)}<br>${T.lp}（${((g.az + 180) % 360).toFixed(0)}°）　${desc(lvl.lp)}` +
           (() => {                   // 同じ時刻に両方がかかるか、短経路がかかる時刻に長経路は空いているか
@@ -791,7 +803,7 @@ MAP_JS = r'''(() => {
       } else if (!rec.lab) recHtml = `<div class="adv-h">${T.rec(SUMMARY.days, '')}</div>${T.recNone}`;
     }
     return (agree.length ? `<div class="adv-best">${T.agree}：${agree.slice(0, 3).join(T.sepL)} <span class="adv-n">${rec.lab ? T.agreeNear : T.agreeWhy}</span></div>` : '') +
-      (warn ? `<div class="adv-w">${warn}</div>` : '') +
+      aimHtml + (warn ? `<div class="adv-w">${warn}</div>` : '') +
       `<div class="adv-h">${active ? T.physNow : T.physOn(T.day(base))}</div>${lines.join('<br>')}` + aurHtml + (recHtml ? `<div class="adv-r">${recHtml}</div>` : '');
   }
   // 明細欄：自局からの方位と、目安
