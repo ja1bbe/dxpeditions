@@ -94,7 +94,7 @@ footer a { color:var(--navy); }
 <body><main>
 <header><h1>Upcoming DXpeditions — next 3 months</h1>
 <div class="en-title">Current and announced DX operations, based on NG3K Announced DX Operations · <a href="index.html" style="color:#fff;">日本語</a></div>
-<p>Active now 17 · Total 37 · Updated 2026-12-02 03:31 UTC</p></header>
+<p>Active now 17 · Total 37 · Updated 2026-12-02 04:01 UTC</p></header>
 <div class="panel">
 <section id="mapCard">
 <h2 id="mapTitle"></h2>
@@ -350,8 +350,8 @@ Map: Natural Earth (land.json). Space weather: NOAA SWPC. Reception record: PSK 
     advTitle: '望ましいバンドと時間帯の目安', vf: '検証中', show: '地図で見る',
     allDay: '終日', mostDay: x => `ほぼ終日（${x}を除く）`, noLow: '経路全体が夜になる時刻はありません', aurLow: 'いまはなし（夜になる短経路がオーロラ帯を通過し、長経路は夜になりません）',
     noMid: '―', ctrl: '（SFI が低めか、昼の区間が多くないため控えめ）', noHigh: '経路の大半が昼になる時刻はありません',
-    aimHead: '狙い目（バンド・時間帯・向き）', aimSp: w => `短経路で ${w}`, aimLp: w => `長経路も試す価値あり ${w}（短経路はオーロラ帯にかかる）`,
-    aimSkew: w => `ずらした方位も試す価値あり ${w}（両方の経路がオーロラ帯にかかる）`, aimLowLp: w => `長経路で ${w}（短経路はオーロラ帯にかかるか、夜になりません）`,
+    aimHead: '狙い目（バンド・時間帯・向き）', aimSp: w => `短経路で：${w}`, aimLp: w => `長経路も試す価値あり（短経路はオーロラ帯にかかる）：${w}`,
+    aimSkew: w => `ずらした方位も試す価値あり（両方の経路がオーロラ帯にかかる）：${w}`, aimLowLp: w => `長経路で（短経路はオーロラ帯にかかるか、夜になりません）：${w}`,
     aurTitle: 'オーロラ帯にかかる時間帯（これから24時間。いまの広がりが続くとした場合）',
     aurIn: '中を通る', aurEdge: '縁を通る', aurClear: 'かからない', aurNone: 'かからない（終日）', aurNoClear: 'かからない時間帯はありません',
     aurBoth: w => `${w}は、短経路も長経路もオーロラ帯にかかります。この時間帯は長経路が逃げ道になるとは限りません。`,
@@ -366,7 +366,7 @@ Map: Natural Earth (land.json). Space weather: NOAA SWPC. Reception record: PSK 
     skewAdv: (a, g) => `ずらした方位 <b>${a}°</b> を試す価値あり（${g} 付近で曲がる経路。検証中）`,
     noPos: '位置が分からないため、地図には載せていません。', same: '自局に近すぎるため、目安を出していません。', loading: '計算しています…',
     sep: '、', sepL: '／', day: ms => { const d = new Date(ms); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; },
-    hrs: (h, e) => `${h}〜${e} UTC（日本時間 ${(h + 9) % 24}〜${(e + 9) % 24}時）`,
+    hrs: (h, e) => `日本時間 ${(h + 9) % 24}〜${(e + 9) % 24}時（${h}〜${e} UTC）`,      // 日本の利用者は日本時間で考えるので先に出す
   };
   const TE = {
     title: 'DXpeditions active now — map', lead: 'Azimuthal equidistant map centred on your station: direction from the centre is the great-circle heading (true north up), distance from the centre is the true distance. Red markers are operations active now (entity centre). The map shows day and night, the auroral oval, D-region absorption and storm extent at the current time.',
