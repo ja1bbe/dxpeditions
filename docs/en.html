@@ -94,7 +94,7 @@ footer a { color:var(--navy); }
 <body><main>
 <header><h1>Upcoming DXpeditions — next 3 months</h1>
 <div class="en-title">Current and announced DX operations, based on NG3K Announced DX Operations · <a href="index.html" style="color:#fff;">日本語</a></div>
-<p>Active now 17 · Total 37 · Updated 2026-12-02 04:36 UTC</p></header>
+<p>Active now 17 · Total 37 · Updated 2026-12-02 04:43 UTC</p></header>
 <div class="panel">
 <section id="mapCard">
 <h2 id="mapTitle"></h2>
@@ -351,7 +351,7 @@ Map: Natural Earth (land.json). Space weather: NOAA SWPC. Reception record: PSK 
     allDay: '終日', mostDay: x => `ほぼ終日（${x}を除く）`, noLow: '経路全体が夜になる時刻はありません', aurLow: 'いまはなし（夜になる短経路がオーロラ帯を通過し、長経路は夜になりません）',
     noMid: '―', ctrl: '（SFI が低めか、昼の区間が多くないため控えめ）', noHigh: '経路の大半が昼になる時刻はありません',
     aimHead: '狙い目（バンド・時間帯・向き）', aimSp: w => `短経路で：${w}`, aimLp: w => `長経路も試す価値あり（短経路はオーロラ帯にかかる）：${w}`,
-    aimSkew: w => `短経路はオーロラ帯にかかり、長経路はかかるか明るさが合わないので、ずらした方位も試す価値あり：${w}`, aimLowLp: w => `長経路で（短経路はオーロラ帯にかかるか、夜になりません）：${w}`,
+    aimSkew: w => `ずらした方位も試す価値あり（長経路もオーロラ帯にかかる）：${w}`, aimSkew2: (k, w) => `ずらした方位も試す価値あり（長経路は${k === 'low' ? '昼の区間が多く、ローバンドに向かない' : k === 'high' ? '夜の区間が多く、ハイバンドに向かない' : '昼か夜に偏っている'}）：${w}`, aimLowLp: w => `長経路で（短経路はオーロラ帯にかかるか、夜になりません）：${w}`,
     aurTitle: 'オーロラ帯にかかる時間帯（これから24時間。いまの広がりが続くとした場合）',
     aurIn: '中を通る', aurEdge: '縁を通る', aurClear: 'かからない', aurNone: 'かからない（終日）', aurNoClear: 'かからない時間帯はありません',
     aurBoth: w => `${w}は、短経路も長経路もオーロラ帯にかかります。この時間帯は長経路が逃げ道になるとは限りません。`,
@@ -392,7 +392,7 @@ Map: Natural Earth (land.json). Space weather: NOAA SWPC. Reception record: PSK 
     allDay: 'all day', mostDay: x => `almost all day (except ${x})`, noLow: 'no hour with the whole path in darkness', aurLow: 'none now: the dark short path crosses the auroral oval, and the long path is not dark',
     noMid: '—', ctrl: ' (modest: SFI is low or the path is only partly sunlit)', noHigh: 'no hour with most of the path in daylight',
     aimHead: 'Best bets (band, time, heading)', aimSp: w => `short path ${w}`, aimLp: w => `long path worth a try ${w} (short path on the auroral oval)`,
-    aimSkew: w => `skewed heading worth a try ${w} (short path on the oval; long path on the oval or wrong day/night for the band)`, aimLowLp: w => `long path ${w} (short path on the oval or not dark)`,
+    aimSkew: w => `skewed heading worth a try ${w} (long path also on the oval)`, aimSkew2: (k, w) => `skewed heading worth a try ${w} (long path ${k === 'low' ? 'mostly sunlit, poor for low bands' : k === 'high' ? 'mostly dark, poor for high bands' : 'all day or all night'})`, aimLowLp: w => `long path ${w} (short path on the oval or not dark)`,
     aurTitle: 'Hours on the auroral oval (next 24 h, assuming current activity persists)',
     aurIn: 'inside', aurEdge: 'edge', aurClear: 'clear', aurNone: 'clear all day', aurNoClear: 'no clear hours',
     aurBoth: w => `At ${w} both the short and long paths cross an auroral oval; the long path is not the way around then.`,
@@ -479,8 +479,8 @@ Map: Natural Earth (land.json). Space weather: NOAA SWPC. Reception record: PSK 
           if (!hrs.length && k === 'high') hrs = ph.high.map((x, h) => x.v >= 1 ? h : -1).filter(h => h >= 0);
           if (k === 'low') hrs = hrs.filter(h => !ph.low[h].lp);          // 長経路を使う時刻は下で長経路として出る
           if (!hrs.length) continue;
-          const sp = hrs.filter(h => lvl.sp[h] < 10), lp = hrs.filter(h => lvl.sp[h] >= 10 && lvl.lp[h] < 10 && lpFit(k, h)), sk = hrs.filter(h => lvl.sp[h] >= 10 && !(lvl.lp[h] < 10 && lpFit(k, h)));
-          const ps = [sp.length ? T.aimSp(windows(sp)) : '', lp.length ? T.aimLp(windows(lp)) : '', sk.length ? T.aimSkew(windows(sk)) : ''].filter(Boolean);
+          const sp = hrs.filter(h => lvl.sp[h] < 10), lp = hrs.filter(h => lvl.sp[h] >= 10 && lvl.lp[h] < 10 && lpFit(k, h)), sk = hrs.filter(h => lvl.sp[h] >= 10 && lvl.lp[h] >= 10), sk2 = hrs.filter(h => lvl.sp[h] >= 10 && lvl.lp[h] < 10 && !lpFit(k, h));
+          const ps = [sp.length ? T.aimSp(windows(sp)) : '', lp.length ? T.aimLp(windows(lp)) : '', sk.length ? T.aimSkew(windows(sk)) : '', sk2.length ? T.aimSkew2(k, windows(sk2)) : ''].filter(Boolean);
           const lab = `・${T[k]} ${bs.map(b => b.replace('m', '')).join('·')}m`;
           out.push(ps.length === 1 ? `${lab}　${ps[0]}` : `${lab}<br>${ps.map(x => '　　' + x).join('<br>')}`);
         }
