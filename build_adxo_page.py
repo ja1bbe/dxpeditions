@@ -435,11 +435,11 @@ MAP_HTML = """<section id="mapCard">
 <div class="fine" id="layerNote"></div>
 <noscript><p class="fine">The map needs JavaScript. / 地図の表示には JavaScript が必要です。</p></noscript>
 </section>"""
-MAP_FOOT_JA = """地図と「望ましいバンドと時間帯の目安」（検証中）：位置はエンティティの代表位置（cty.dat）で、実際の運用地とは数百km違うことがあります。「物理の目安」は宇宙天気ナウキャストと同じ判定で、ローバンドは経路の大半が夜（太陽高度−6°以下）になる時刻（短経路がオーロラ帯を通るか昼側が多いときは長経路）、ミドルは経路に昼と夜が混ざる時刻、ハイバンドは経路の大半が昼で SFI が十分な時刻です。運用中のものはこれから24時間（いまのオーロラ帯を含む）、予定のものは運用開始日の太陽の位置で計算します。電離層の詳しい計算（MUF の予測）ではありません。6m は目安に含めていません。自局が日本国内のときは、PSK Reporter で日本の局がそのエンティティ（記録がなければ周辺の大区画）の信号を受信できていた時間帯（抜き取りの3割以上）も示し、物理の目安とそろう時間帯を「おすすめ」としています。過去のペディションなど、たまたま運用があった時期の記録です。<br>
+MAP_FOOT_JA = """地図と「望ましいバンドと時間帯の目安」（検証中）：位置はエンティティの代表位置（cty.dat）で、実際の運用地とは数百km違うことがあります。「物理の目安」は宇宙天気ナウキャストと同じ判定で、ローバンドは経路の大半が夜（太陽高度−6°以下）になる時刻（短経路がオーロラ帯を通るか昼側が多いときは長経路）、ミドルは経路に昼と夜が混ざる時刻、ハイバンドは経路の大半が昼で SFI が十分な時刻です。運用中のものはこれから24時間（オーロラ帯は、いまの NOAA OVATION の形が磁気地方時に対して変わらないとして各時刻へ移した値。検証中）、予定のものは運用開始日の太陽の位置で計算します。電離層の詳しい計算（MUF の予測）ではありません。6m は目安に含めていません。自局が日本国内のときは、PSK Reporter で日本の局がそのエンティティ（記録がなければ周辺の大区画）の信号を受信できていた時間帯（抜き取りの3割以上）も示し、物理の目安とそろう時間帯を「おすすめ」としています。過去のペディションなど、たまたま運用があった時期の記録です。<br>
 <span class="en">Map and band/time guide (under test): positions are entity centres (cty.dat). The physics guide follows JA1BBE Space Weather Nowcast: low bands when most of the path is dark, mid bands when the path mixes day and night, high bands when most of the path is sunlit with adequate SFI. Not a MUF prediction.</span><br>
 地図の重ね描きはいまの時刻の値です：オーロラ帯は NOAA OVATION（30〜90分先の推定）、D層の吸収は NOAA D-RAP、嵐の広がりは太陽風（NOAA RTSW）の Bz と速さから見積もった目安（検証中）、地磁気緯度は棒磁石とみなした近似です。ずらした方位は、オーロラ帯を避けて途中で曲がる経路の目安で、届くことを保証するものではありません。自局をコールサインで入れたときは、エンティティの代表位置で計算します。表示の言語は、自局が日本国内なら日本語、国外なら英語です。<br>
 地図：Natural Earth（land.json）、宇宙天気：NOAA SWPC、受信の記録：PSK Reporter のデータを JA1BBE が集計（<a href="https://ja1bbe.github.io/ja1bbe-iono/m.html" target="_blank" rel="noopener">宇宙天気ナウキャスト</a>と同じもの）。<br>"""
-MAP_FOOT_EN = """Map and “suggested bands and times” (under test): positions are entity centres from cty.dat and may differ from the actual site by a few hundred km. The physics guide uses the same rules as JA1BBE Space Weather Nowcast: low bands when most of the path is dark (sun below −6°), using the long path when the short path crosses the auroral oval or is mostly sunlit; mid bands when the path mixes day and night; high bands when most of the path is sunlit and SFI is adequate. Active operations: next 24 hours, including the current auroral oval. Upcoming operations: sun positions on the start date. This is not a MUF prediction, and 6 m is not covered. When your station is in Japan, hours when Japanese stations heard the entity on PSK Reporter (in at least 30% of samples; nearby grid square if the entity has no record) are also shown, and hours where the record and physics agree are marked “Best bet”.<br>
+MAP_FOOT_EN = """Map and “suggested bands and times” (under test): positions are entity centres from cty.dat and may differ from the actual site by a few hundred km. The physics guide uses the same rules as JA1BBE Space Weather Nowcast: low bands when most of the path is dark (sun below −6°), using the long path when the short path crosses the auroral oval or is mostly sunlit; mid bands when the path mixes day and night; high bands when most of the path is sunlit and SFI is adequate. Active operations: next 24 hours (the auroral oval is the current NOAA OVATION shape carried to each hour at fixed magnetic local time; under test). Upcoming operations: sun positions on the start date. This is not a MUF prediction, and 6 m is not covered. When your station is in Japan, hours when Japanese stations heard the entity on PSK Reporter (in at least 30% of samples; nearby grid square if the entity has no record) are also shown, and hours where the record and physics agree are marked “Best bet”.<br>
 Map overlays are for the current time: auroral oval from NOAA OVATION (30–90 min forecast), D-region absorption from NOAA D-RAP, storm extent estimated from solar-wind Bz and speed (NOAA RTSW; under test), and geomagnetic latitude from a dipole approximation. A skewed heading is a hint for a path bending around the auroral oval, not a guarantee. A callsign is placed at its entity centre. Text appears in Japanese when your station is in Japan, otherwise in English.<br>
 Map: Natural Earth (land.json). Space weather: NOAA SWPC. Reception record: PSK Reporter data compiled by JA1BBE (same as <a href="https://ja1bbe.github.io/ja1bbe-iono/nowcast_en.html" target="_blank" rel="noopener">Space Weather Nowcast</a>).<br>"""
 
@@ -497,6 +497,32 @@ MAP_JS = r'''(() => {
     if (!AUR) return null;
     let Lo = Math.round(lon); Lo = ((Lo % 360) + 360) % 360;
     return AUR[Lo * 181 + Math.max(-90, Math.min(90, Math.round(lat))) + 90];
+  }
+  // 別の時刻のオーロラ帯（検証中）：オーロラ帯は太陽と地磁気の極に対してほぼ同じ形を保ち、地球はその下を自転する。
+  // そこで、いまの OVATION の形が磁気地方時に対して変わらないと仮定し、その時刻に同じ地磁気緯度・磁気地方時になる
+  // 地点の、いまの値を読む。地磁気は棒磁石の近似（GMPOLE）。活動の強さはいまのまま続くと仮定する。
+  const v3 = (la, lo) => [Math.cos(la * RAD) * Math.cos(lo * RAD), Math.cos(la * RAD) * Math.sin(lo * RAD), Math.sin(la * RAD)];
+  const ll3 = v => [Math.asin(Math.max(-1, Math.min(1, v[2]))) / RAD, Math.atan2(v[1], v[0]) / RAD];
+  function geo2mag(la, lo) {          // 経度を極の経度だけ回し、極を z 軸へ倒す
+    let [x, y, z] = v3(la, lo - GMPOLE.lon); const c = (90 - GMPOLE.lat) * RAD;
+    return ll3([x * Math.cos(c) - z * Math.sin(c), y, x * Math.sin(c) + z * Math.cos(c)]);
+  }
+  function mag2geo(ml, mo) {
+    let [x, y, z] = v3(ml, mo); const c = (90 - GMPOLE.lat) * RAD;
+    const g = ll3([x * Math.cos(c) + z * Math.sin(c), y, -x * Math.sin(c) + z * Math.cos(c)]); return [g[0], g[1] + GMPOLE.lon];
+  }
+  function subSolar(t) {               // 太陽直下点（sunElev と同じ式）
+    const d = new Date(t), doy = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5;
+    const hr = d.getUTCHours() + d.getUTCMinutes() / 60, g = 2 * Math.PI / 365 * (doy - 1 + (hr - 12) / 24);
+    const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    const dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    return [dec / RAD, (720 - hr * 60 - eq) / 4];
+  }
+  function aurAtT(lat, lon, t) {
+    if (!AUR) return null;
+    const now = Date.now(); if (Math.abs(t - now) < 45 * 60e3) return aurAt(lat, lon);
+    const [ml, mo] = geo2mag(lat, lon), sT = geo2mag(...subSolar(t))[1], sN = geo2mag(...subSolar(now))[1];
+    const [la2, lo2] = mag2geo(ml, mo - sT + sN); return aurAt(la2, lo2);
   }
   function parseAur(d) {
     const g = new Float32Array(360 * 181);
@@ -564,7 +590,7 @@ MAP_JS = r'''(() => {
       const [la, lo] = dest(STATION.lat, STATION.lon, az, x); n++;
       if (sunElev(la, lo, t) < -6) dark++;
       const m = magLat(la, lo); if (Math.abs(m) > Math.abs(mm)) mm = m;
-      if (useAur) { const a = aurAt(la, lo); if (a != null) au = Math.max(au ?? 0, a); }
+      if (useAur) { const a = aurAtT(la, lo, t); if (a != null) au = Math.max(au ?? 0, a); }
     }
     return { az, km, dark: dark / n, mag: mm, aur: au };
   }
@@ -619,6 +645,10 @@ MAP_JS = r'''(() => {
     advTitle: '望ましいバンドと時間帯の目安', vf: '検証中', show: '地図で見る',
     allDay: '終日', mostDay: x => `ほぼ終日（${x}を除く）`, noLow: '経路全体が夜になる時刻はありません', aurLow: 'いまはなし（夜になる短経路がオーロラ帯を通過し、長経路は夜になりません）',
     noMid: '―', ctrl: '（SFI が低めか、昼の区間が多くないため控えめ）', noHigh: '経路の大半が昼になる時刻はありません',
+    aurTitle: 'オーロラ帯にかかる時間帯（これから24時間。いまの広がりが続くとした場合）',
+    aurIn: '中を通る', aurEdge: '縁を通る', aurClear: 'かからない', aurNone: 'かからない（終日）', aurNoClear: 'かからない時間帯はありません',
+    aurBoth: '短経路も長経路もオーロラ帯にかかります。長経路が逃げ道になるとは限りません。',
+    aurNote: 'オーロラ帯は地球の昼側では高緯度に縮み、夜側では低緯度に広がるので、同じ経路でも時刻でかかり方が変わります。いまの NOAA OVATION の形が続くとした目安で、縁を通っても届くことはよくあります（検証中）。',
     physNow: '物理の目安（これから24時間）', physOn: d => `物理の目安（運用開始日 ${d} の太陽の位置で計算）`,
     rec: (days, lab) => `日本で受信できていた時間帯（PSK Reporter、直近${days}日間${lab}）`, recNear: f => `、周辺の大区画 ${f}`,
     recNone: '日本でよく受信できていた時間帯（抜き取りの3割以上）は、まだありません。', agree: 'おすすめ',
@@ -653,6 +683,10 @@ MAP_JS = r'''(() => {
     advTitle: 'Suggested bands and times', vf: 'under test', show: 'Show on map',
     allDay: 'all day', mostDay: x => `almost all day (except ${x})`, noLow: 'no hour with the whole path in darkness', aurLow: 'none now: the dark short path crosses the auroral oval, and the long path is not dark',
     noMid: '—', ctrl: ' (modest: SFI is low or the path is only partly sunlit)', noHigh: 'no hour with most of the path in daylight',
+    aurTitle: 'Hours on the auroral oval (next 24 h, assuming current activity persists)',
+    aurIn: 'inside', aurEdge: 'edge', aurClear: 'clear', aurNone: 'clear all day', aurNoClear: 'no clear hours',
+    aurBoth: 'Both the short and long paths cross an auroral oval; the long path is not always the way around.',
+    aurNote: 'The oval shrinks poleward on the dayside and spreads equatorward on the nightside, so the same path is affected differently by hour. Based on the current NOAA OVATION shape; paths along the edge often still work (under test).',
     physNow: 'Physics guide, next 24 h', physOn: d => `Physics guide for ${d} (start of operation)`,
     rec: (days, lab) => `Heard in Japan (PSK Reporter, last ${days} days${lab})`, recNear: f => `, nearby square ${f}`,
     recNone: 'No hour yet in which Japanese stations heard this entity in 30% or more of the samples.', agree: 'Best bet',
@@ -711,6 +745,23 @@ MAP_JS = r'''(() => {
     const now = Date.now(), active = !!o.now, useAur = active && !!AUR;
     const base = active ? Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate()) : isoDay(o.start);
     const ph = physics(g, base, useAur), bands = opBands(o), lines = [], sp = pathStats(g.az, g.km, now, useAur);
+    let aurHtml = '';
+    if (useAur) {                    // 短経路・長経路がオーロラ帯にかかる時間帯（これから24時間。いまの広がりが続くと仮定）
+      const lvl = { sp: [], lp: [] };
+      for (let h = 0; h < 24; h++) {
+        let t = base + h * 3600e3 + 1800e3; if (t < now - 1800e3) t += 864e5;
+        lvl.sp.push(pathStats(g.az, g.km, t, true).aur ?? 0); lvl.lp.push(pathStats((g.az + 180) % 360, 2 * HALF - g.km, t, true).aur ?? 0);
+      }
+      const desc = a => {
+        const hs = f => a.map((x, h) => f(x) ? h : -1).filter(h => h >= 0), inn = hs(x => x >= 30), edge = hs(x => x >= 10 && x < 30), clr = hs(x => x < 10);
+        if (!inn.length && !edge.length) return T.aurNone;
+        return [inn.length ? `<b style="color:#d64545">${T.aurIn}</b> ${windows(inn)}` : '', edge.length ? `${T.aurEdge} ${windows(edge)}` : '',
+          clr.length ? `<b>${T.aurClear}</b> ${windows(clr)}` : T.aurNoClear].filter(Boolean).join(T.sepL);
+      };
+      if (lvl.sp.some(x => x >= 10) || lvl.lp.some(x => x >= 10))
+        aurHtml = `<div class="adv-h">${T.aurTitle}</div>${T.sp}（${g.az.toFixed(0)}°）　${desc(lvl.sp)}<br>${T.lp}（${((g.az + 180) % 360).toFixed(0)}°）　${desc(lvl.lp)}` +
+          (lvl.sp.some(x => x >= 10) && lvl.lp.some(x => x >= 10) ? `<br><span class="adv-n">${T.aurBoth}</span>` : '') + `<br><span class="adv-n">${T.aurNote}</span>`;
+    }
     let warn = '';
     if (active && sp.aur != null && sp.aur >= 30) warn = T.polarNow(sp.aur.toFixed(0));
     else if (Math.abs(sp.mag) >= 60) warn = T.polar((sp.mag >= 0 ? 'N' : 'S') + Math.abs(sp.mag).toFixed(0));
@@ -735,7 +786,7 @@ MAP_JS = r'''(() => {
     }
     return (agree.length ? `<div class="adv-best">${T.agree}：${agree.slice(0, 3).join(T.sepL)} <span class="adv-n">${rec.lab ? T.agreeNear : T.agreeWhy}</span></div>` : '') +
       (warn ? `<div class="adv-w">${warn}</div>` : '') +
-      `<div class="adv-h">${active ? T.physNow : T.physOn(T.day(base))}</div>${lines.join('<br>')}` + (recHtml ? `<div class="adv-r">${recHtml}</div>` : '');
+      `<div class="adv-h">${active ? T.physNow : T.physOn(T.day(base))}</div>${lines.join('<br>')}` + aurHtml + (recHtml ? `<div class="adv-r">${recHtml}</div>` : '');
   }
   // 明細欄：自局からの方位と、目安
   function renderList() {
